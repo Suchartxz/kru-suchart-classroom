@@ -1,0 +1,8 @@
+.local-school/
+.qa/
+.tools/
+.git/
+.env*
+.next/
+node_modules/
+*.tsbuildinfo

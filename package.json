@@ -1,0 +1,35 @@
+{
+  "name": "is-classroom",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/classroom.cjs",
+    "test:accounts": "node --test tests/local-accounts.cjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-sans-thai": "^5.2.5",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@supabase/supabase-js": "^2.99.0",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^0.577.0",
+    "next": "^16.2.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.8.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.9.0"
+  }
+}

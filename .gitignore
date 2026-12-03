@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.tools/
+.env*
+!.env.example
+*.tsbuildinfo
+.vercel/
+.qa/
+.local-school/
+

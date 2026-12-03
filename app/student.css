@@ -1,0 +1,297 @@
+.school-login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--bg);
+}
+.auth-box {
+  width: min(100%, 480px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 45px #15315b12;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.auth-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 25px 28px;
+  background: linear-gradient(118deg, #223c91, #4468cb);
+  color: white;
+}
+.auth-banner > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 0.95rem;
+  margin-bottom: 20px;
+}
+.auth-banner h1 {
+  position: relative;
+  z-index: 1;
+  font-size: 1.6rem;
+  line-height: 1.4;
+}
+.auth-banner p {
+  position: relative;
+  color: #e8efff;
+  max-width: 70%;
+  font-size: 0.87rem;
+}
+.auth-banner img {
+  position: absolute;
+  width: 35%;
+  right: -14px;
+  bottom: 0;
+  z-index: -1;
+}
+.auth-form {
+  padding: 22px 28px;
+}
+.auth-form h2 {
+  font-size: 1.22rem;
+}
+.auth-form input:not([type="checkbox"]),
+.login-card input:not([type="checkbox"]) {
+  min-height: 46px;
+  font-size: 16px;
+}
+.auth-form button,
+.login-card button {
+  min-height: 44px;
+}
+.auth-form .check {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+.auth-form .check input {
+  flex-shrink: 0;
+}
+.sample-link,
+.portal-links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sample-link {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-size: 0.87rem;
+}
+.portal-links {
+  padding: 6px 17px 9px;
+}
+.portal-links a {
+  min-height: 40px;
+  font-size: 0.83rem;
+}
+.student-tabs {
+  display: none;
+}
+.student-portal {
+  display: grid;
+  gap: 16px;
+}
+.student-welcome {
+  min-height: 145px;
+}
+.student-welcome h2 {
+  overflow-wrap: anywhere;
+}
+.student-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.student-counts button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  text-align: left;
+}
+.student-counts strong {
+  font-size: 1.65rem;
+}
+.student-counts button > span:last-child {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.student-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.student-task {
+  width: 100%;
+  display: flex;
+  text-align: left;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  min-height: 48px;
+}
+.student-task-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.student-task strong {
+  display: block;
+  font-size: 1rem;
+}
+.student-task small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.student-task .badge {
+  flex: none;
+}
+.student-news > .link {
+  padding-top: 10px;
+  white-space: normal;
+}
+.student-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.student-filters button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 0.87rem;
+}
+.student-filters button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.student-shell .record,
+.student-shell .listitem,
+.student-shell .object-card {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1024px) {
+  .student-shell .maincol {
+    margin-left: 0;
+  }
+  .student-shell .sidebar,
+  .student-shell .hamburger {
+    display: none;
+  }
+  .student-shell .content {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .student-tabs {
+    position: fixed;
+    z-index: 18;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+  }
+  .student-tabs button {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 50px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    border-radius: 8px;
+  }
+  .student-tabs button[aria-current="page"] {
+    color: var(--primary);
+    background: var(--tint);
+  }
+  .student-shell .icon-btn,
+  .student-shell .profile,
+  .student-shell select,
+  .student-list .link {
+    min-height: 44px;
+  }
+  .student-shell .topbar {
+    justify-content: space-between;
+  }
+  .dialog .flow input:not([type="checkbox"]),
+  .dialog textarea,
+  .dialog select {
+    font-size: 16px;
+  }
+  .dialog .formfoot button,
+  .dialog .flow > .primary {
+    min-height: 44px;
+  }
+}
+@media (max-width: 650px) {
+  .school-login {
+    padding: 14px;
+  }
+  .auth-form,
+  .auth-banner {
+    padding: 20px;
+  }
+  .student-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .student-counts {
+    gap: 6px;
+  }
+  .student-counts button {
+    padding: 11px;
+    column-gap: 6px;
+  }
+  .student-counts button > span:last-child {
+    grid-column: 1/-1;
+    margin-top: 5px;
+  }
+  .student-welcome {
+    min-height: 125px;
+  }
+  .student-task {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .student-task > .badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .student-shell .period {
+    flex-wrap: wrap;
+  }
+  .student-task-text {
+    width: 100%;
+  }
+  .dialog .flow .meta {
+    flex-wrap: wrap;
+  }
+  .auth-form,
+  .dialog .flow {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 650px) {
+  .school-login {
+    align-items: start;
+  }
+  .dialog {
+    max-height: 94dvh;
+  }
+}

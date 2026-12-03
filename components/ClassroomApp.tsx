@@ -435,7 +435,7 @@ export default function ClassroomApp({
           </section>
         </main>
       );
-    if (ready && !signed && (local || studentEntry))
+    if (ready && !signed)
       return (
         <SchoolLogin
           student={studentEntry}
@@ -450,8 +450,6 @@ export default function ClassroomApp({
           }}
         />
       );
-    if (ready && !signed)
-      return <Login client={client.current!} student={studentEntry} />;
     return (
       <main className="login">
         <LoaderCircle className="spin" /> กำลังเปิดห้องเรียน…
@@ -634,7 +632,7 @@ export default function ClassroomApp({
           <main className="content">
             {(local || studentEntry) && temporaryPassword && (
               <div className="notice">
-                <span>บัญชีนี้ใช้รหัสผ่านเริ่มต้น 1234</span>{" "}
+                <span>บัญชีนี้ใช้รหัสผ่านเริ่มต้น</span>{" "}
                 <button
                   className="link"
                   onClick={() => {
@@ -792,7 +790,7 @@ export default function ClassroomApp({
                 {temporaryPassword && (
                   <p>
                     {student
-                      ? "รหัสปัจจุบันคือ 1234 เปลี่ยนเป็นรหัสส่วนตัวเพื่อให้มีเพียงคุณที่เข้าบัญชีได้"
+                      ? "รหัสผ่านเริ่มต้นคือรหัสประจำตัวนักเรียน คุณเปลี่ยนเป็นรหัสส่วนตัวได้ที่นี่"
                       : "รหัสปัจจุบันคือ 1234 หากออกจากระบบก่อนเปลี่ยนรหัสผ่าน ต้องใช้รหัสเปิดบัญชีครูใหม่เพื่อเข้าสู่ระบบอีกครั้ง"}
                   </p>
                 )}
@@ -887,100 +885,5 @@ export default function ClassroomApp({
         </div>
       )}
     </Context.Provider>
-  );
-}
-function Login({
-  client,
-  student,
-}: {
-  client: SupabaseClient;
-  student: boolean;
-}) {
-  const [email, setEmail] = useState(""),
-    [password, setPassword] = useState(""),
-    [passwordMode, setPasswordMode] = useState(false),
-    [msg, setMsg] = useState(""),
-    [sending, setSending] = useState(false);
-  useEffect(() => {
-    fetch("/api/login-options")
-      .then((r) => r.json())
-      .then((r) => setPasswordMode(!!r.password))
-      .catch(() => {});
-  }, []);
-  return (
-    <main className="login">
-      <form
-        className="panel login-card"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setSending(true);
-          try {
-            if (passwordMode) {
-              const { error } = await client.auth.signInWithPassword({
-                email,
-                password,
-              });
-              if (error) setMsg("อีเมลหรือรหัสผ่านไม่ถูกต้อง");
-              return;
-            }
-            const { error } = await client.auth.signInWithOtp({
-              email,
-              options: {
-                shouldCreateUser: false,
-                emailRedirectTo:
-                  location.origin + (student ? "/student" : "/classroom"),
-              },
-            });
-            setMsg(
-              error
-                ? "ส่งลิงก์ไม่สำเร็จ กรุณาตรวจสอบอีเมลหรือสอบถามผู้ดูแลระบบ"
-                : "ตรวจสอบลิงก์เข้าสู่ระบบในอีเมลของคุณ",
-            );
-          } catch {
-            setMsg("เชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง");
-          } finally {
-            setSending(false);
-          }
-        }}
-      >
-        <Logo />
-        <h1>{student ? "เข้าสู่ระบบนักเรียน" : "เข้าสู่ IS Classroom"}</h1>
-        <p>
-          {passwordMode
-            ? "ใช้อีเมลและรหัสผ่านของบัญชีโรงเรียน"
-            : "ใช้อีเมลที่โรงเรียนเชิญเพื่อรับลิงก์เข้าสู่ระบบ"}
-        </p>
-        <label>
-          อีเมล
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </label>
-        {passwordMode && (
-          <label>
-            รหัสผ่าน
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-        )}
-        <button className="btn primary" disabled={sending}>
-          {sending
-            ? "กำลังดำเนินการ…"
-            : passwordMode
-              ? "เข้าสู่ระบบ"
-              : "รับลิงก์เข้าสู่ระบบ"}
-        </button>
-        {msg && <p role="status">{msg}</p>}
-      </form>
-    </main>
   );
 }

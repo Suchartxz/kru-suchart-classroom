@@ -163,10 +163,11 @@ test("roster login, first-use retry, student scope and password change", async (
         headers: { authorization: "Bearer " + token },
       }),
     );
-  assert.equal((await login("7", "1234")).status, 401);
+  assert.equal((await login("7", "00007")).status, 401);
   assert.equal((await login("00007", "wrong")).status, 401);
+  assert.equal((await login("00007", "1234")).status, 401);
   assert.equal(accounts.size, 0);
-  const initial = await login("00007", "1234");
+  const initial = await login("00007", "00007");
   assert.equal(initial.status, 200, await initial.clone().text());
   const token = (await initial.json()).session.access_token;
   const mine = await (await workspace(token)).json();
@@ -182,9 +183,9 @@ test("roster login, first-use retry, student scope and password change", async (
       token,
     );
   assert.equal((await change("wrong", personal)).status, 401);
-  assert.equal((await change("1234", "tiny")).status, 400);
-  assert.equal((await change("1234", personal)).status, 200);
-  assert.equal((await login("00007", "1234")).status, 401);
+  assert.equal((await change("00007", "tiny")).status, 400);
+  assert.equal((await change("00007", personal)).status, 200);
+  assert.equal((await login("00007", "00007")).status, 401);
   assert.equal((await login("00007", personal)).status, 200);
   assert.equal(accounts.size, 1);
   db.student_enrollments[0].deleted_at = "today";

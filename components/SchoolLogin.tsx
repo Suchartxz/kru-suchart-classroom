@@ -18,13 +18,13 @@ export function SchoolLogin({
     [code, setCode] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  const activate = !student && staffSetup;
+  const activate = !cloud && !student && staffSetup;
   useEffect(() => {
     function readSetupLink() {
       const fragment = new URLSearchParams(location.hash.slice(1));
       const initial = fragment.get("activate");
       if (initial) {
-        if (!student) {
+        if (!cloud && !student) {
           setCode(initial);
           setActivate(true);
         }
@@ -34,11 +34,11 @@ export function SchoolLogin({
     readSetupLink();
     window.addEventListener("hashchange", readSetupLink);
     return () => window.removeEventListener("hashchange", readSetupLink);
-  }, [student]);
+  }, [student, cloud]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    if (!student && !activate && data.get("password") === "1234") {
+    if (!cloud && !student && !activate && data.get("password") === "1234") {
       setActivate(true);
       setError("");
       return;
@@ -48,7 +48,9 @@ export function SchoolLogin({
     try {
       const response = await fetch(
         cloud
-          ? "/api/student-login"
+          ? student
+            ? "/api/student-login"
+            : "/api/staff-login"
           : "/api/local-school?portal=" + (student ? "student" : "staff"),
         {
           method: "POST",
@@ -64,7 +66,10 @@ export function SchoolLogin({
       );
       const result = await response.json();
       if (!response.ok) throw Error(result.error);
-      await onLogin(result.session, data.get("password") === "1234");
+      await onLogin(
+        result.session,
+        student && data.get("password") === String(data.get("login")).trim(),
+      );
     } catch (e) {
       setError((e as Error).message || "เชื่อมต่อห้องเรียนไม่ได้");
     } finally {
@@ -144,8 +149,10 @@ export function SchoolLogin({
           </label>
           {(student || activate) && (
             <small>
-              รหัสเริ่มต้นคือ 1234 หลังเข้าสู่ระบบ
-              เปลี่ยนรหัสได้ที่เมนูบัญชีมุมขวาบน
+              {student
+                ? "ครั้งแรกใช้รหัสประจำตัวนักเรียนเป็นทั้งชื่อผู้ใช้และรหัสผ่าน"
+                : "รหัสเริ่มต้นคือ 1234"}{" "}
+              หลังเข้าสู่ระบบ เปลี่ยนรหัสได้ที่เมนูบัญชีมุมขวาบน
             </small>
           )}
           {error && (
@@ -161,7 +168,7 @@ export function SchoolLogin({
                 ? "ยืนยันและเข้าสู่ระบบ"
                 : "เข้าสู่ระบบ"}
           </button>
-          {!student && (
+          {!cloud && !student && (
             <button
               type="button"
               className="link"

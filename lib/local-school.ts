@@ -136,11 +136,10 @@ async function createStudentAccount(
   store: Store,
   login: string,
   accountLogin: string,
+  password: string,
 ) {
   const salt = randomBytes(16).toString("hex");
-  const hash = ((await scrypt(initialPassword, salt, 64)) as Buffer).toString(
-    "hex",
-  );
+  const hash = ((await scrypt(password, salt, 64)) as Buffer).toString("hex");
   transaction(store, () => {
     if (store.prepare("SELECT 1 FROM accounts WHERE login=?").get(accountLogin))
       return;
@@ -148,7 +147,8 @@ async function createStudentAccount(
       throw new LocalError(invalidLogin, 401);
     const { db, revision } = load(store);
     const { student, enrollment } = registeredStudent(db, login);
-    if (student.profile) throw new LocalError(invalidLogin, 401);
+    if (student.profile || student.code !== password)
+      throw new LocalError(invalidLogin, 401);
     const profile = randomUUID();
     student.profile = profile;
     db.profiles.push({ id: profile, role: "student", name: enrollment.name });
@@ -296,12 +296,12 @@ export async function localSchool(req: Request) {
         limit(store, "login:" + accountLogin);
         if (
           studentPortal &&
-          password === initialPassword &&
+          password.toLowerCase() === login &&
           !store
             .prepare("SELECT 1 FROM accounts WHERE login=?")
             .get(accountLogin)
         ) {
-          await createStudentAccount(store, login, accountLogin);
+          await createStudentAccount(store, login, accountLogin, password);
         }
         const a = store
           .prepare("SELECT * FROM accounts WHERE login=?")

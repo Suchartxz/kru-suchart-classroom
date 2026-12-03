@@ -432,12 +432,6 @@ export default function Popups({ popup }: { popup: Popup }) {
           opt(["คะแนนดิบ", "ร้อยละ"]),
           x?.scoreStyle,
         )}
-        {sel(
-          "รูปแบบการเข้าสู่ระบบ",
-          "login",
-          opt(["ลิงก์ทางอีเมล", "อีเมลและรหัสผ่าน"]),
-          x?.login,
-        )}
       </>
     );
   if (p === "role")

@@ -126,7 +126,7 @@ test("rostered students sign in directly and can replace their initial password"
       200,
     );
     const roster = await snapshot();
-    const registration = { action: "login", login: "00001", password: "1234" };
+    const registration = { action: "login", login: "00001", password: "00001" };
     const removed = roster.db.student_enrollments.find((e) => e.number === "3");
     const trash = await call(
       "staff",
@@ -194,7 +194,7 @@ test("rostered students sign in directly and can replace their initial password"
       "student",
       {
         action: "changePassword",
-        currentPassword: "1234",
+        currentPassword: "00001",
         newPassword: password,
       },
       session,
@@ -208,7 +208,13 @@ test("rostered students sign in directly and can replace their initial password"
     );
     assert.equal((await call("student", registration)).status, 401);
     assert.equal(
-      (await call("student", { ...registration, login: "00002" })).status,
+      (
+        await call("student", {
+          ...registration,
+          login: "00002",
+          password: "00002",
+        })
+      ).status,
       200,
     );
     assert.equal(

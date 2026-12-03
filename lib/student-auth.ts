@@ -24,7 +24,7 @@ function studentPassword(id: string, password: string) {
   );
 }
 
-function passwordClient() {
+export function passwordClient() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
@@ -67,7 +67,13 @@ async function linkedAccount(admin: SupabaseClient, student: Item) {
   if (error || !data.user?.email) throw invalid();
   const marker = data.user.app_metadata.classroom_student;
   if (marker !== undefined && marker !== student.id) throw invalid();
-  return { email: data.user.email, managed: marker === student.id };
+  return {
+    email: data.user.email,
+    managed: marker === student.id,
+    legacy:
+      marker === student.id &&
+      data.user.app_metadata.roster_password_version !== 2,
+  };
 }
 
 async function bindAccount(admin: SupabaseClient, student: Item, user: User) {
@@ -138,22 +144,42 @@ export async function studentLogin(code: unknown, password: unknown) {
     if (role.error) throw unavailable();
     if (role.data?.payload.role !== "student") throw invalid();
     const account = await linkedAccount(admin, student);
-    const result = await signIn(
-      client,
-      account.email,
-      account.managed ? studentPassword(student.id, password) : password,
-    );
+    if (account.legacy && password === "1234" && password !== student.code)
+      throw invalid();
+    let result;
+    try {
+      result = await signIn(
+        client,
+        account.email,
+        account.managed ? studentPassword(student.id, password) : password,
+      );
+    } catch (error) {
+      if (
+        !(error instanceof AccessError) ||
+        !account.legacy ||
+        password !== student.code
+      )
+        throw error;
+      const oldPassword = studentPassword(student.id, "1234");
+      result = await signIn(client, account.email, oldPassword);
+      if (result.user.id !== student.profile) throw invalid();
+      const changed = await client.auth.updateUser({
+        current_password: oldPassword,
+        password: studentPassword(student.id, password),
+      });
+      if (changed.error) throw unavailable();
+    }
     if (result.user.id !== student.profile) throw invalid();
     return result.session;
   }
-  if (password !== "1234") throw invalid();
+  if (password !== student.code) throw invalid();
   const email = "student-" + student.id + "@classroom.invalid";
   const initial = studentPassword(student.id, password);
   const created = await admin.auth.admin.createUser({
     email,
     password: initial,
     email_confirm: true,
-    app_metadata: { classroom_student: student.id },
+    app_metadata: { classroom_student: student.id, roster_password_version: 2 },
     user_metadata: { display_name: enrolled.data.payload.name },
   });
   checkProvider(created.error);

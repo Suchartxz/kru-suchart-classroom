@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import { useState } from "react";
 import {
   Area,
@@ -138,7 +139,7 @@ export default function Dashboard() {
             }).format(new Date())}
           </div>
         </div>
-        <img src="/classroom-books.svg" alt="" className="hero-art" />
+        <img src={sitePath("/classroom-books.svg")} alt="" className="hero-art" />
       </section>
       {!student && (
         <div className="stats">

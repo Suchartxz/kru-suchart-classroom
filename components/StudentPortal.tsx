@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import { useState } from "react";
 import {
   BookOpen,
@@ -61,7 +62,7 @@ export default function StudentPortal() {
                   : "ยังไม่มีการลงทะเบียนในภาคเรียนนี้"}
               </p>
             </div>
-            <img className="hero-art" src="/classroom-books.svg" alt="" />
+            <img className="hero-art" src={sitePath("/classroom-books.svg")} alt="" />
           </section>
           <div className="student-counts">
             {[

@@ -1,4 +1,5 @@
 "use client";
+import { sitePath } from "@/lib/site-path";
 import { useEffect, useState } from "react";
 import { BookOpen, GraduationCap, KeyRound, LogIn } from "lucide-react";
 export function SchoolLogin({
@@ -79,7 +80,7 @@ export function SchoolLogin({
               ? "ส่งงาน ติดตามคะแนน และอ่านคำแนะนำของครู"
               : "จัดการรายชื่อนักเรียน งาน และคะแนนของห้องเรียน"}
           </p>
-          <img src="/classroom-books.svg" alt="" />
+          <img src={sitePath("/classroom-books.svg")} alt="" />
         </div>
         <form className="auth-form flow" onSubmit={submit}>
           <h2>{activate ? "ยืนยันบัญชีครูผู้ดูแล" : "เข้าสู่ระบบ"}</h2>
@@ -171,7 +172,7 @@ export function SchoolLogin({
             </button>
           )}
           {student && (
-            <a className="sample-link" href="/student/preview">
+            <a className="sample-link" href={sitePath("/student/preview")}>
               <BookOpen size={16} />
               ทดลองใช้งานด้วยข้อมูลสมมติ
             </a>

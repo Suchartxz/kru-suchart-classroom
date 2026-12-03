@@ -1,4 +1,5 @@
 "use client";
+import { pagesBase, sitePath } from "@/lib/site-path";
 import { useState, useEffect, useRef } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -164,8 +165,8 @@ export default function ClassroomApp({
 }: {
   entry?: "standard" | "student" | "studentPreview" | "school";
 }) {
-  const sample = entry === "studentPreview",
-    demo = sample || (offline && entry === "standard"),
+  const sample = entry === "studentPreview" || (!!pagesBase && entry === "student"),
+    demo = !!pagesBase || sample || (offline && entry === "standard"),
     local = !demo && offline,
     studentEntry = entry === "student";
   const cacheKey = sample ? "is-student-sample-v1" : "is-classroom-demo-v1";
@@ -493,7 +494,7 @@ export default function ClassroomApp({
       <main className="login">
         <section className="panel flow">
           <h2>บัญชีนี้เป็นบัญชีครู</h2>
-          <a className="btn" href="/classroom">
+          <a className="btn" href={sitePath("/classroom")}>
             เปิดหน้าครู
           </a>
           <button className="btn" onClick={logout}>
@@ -580,15 +581,15 @@ export default function ClassroomApp({
           </nav>
           {!student && (
             <div className="portal-links">
-              {offline && demo && (
-                <a href="/classroom">
+              {offline && demo && !pagesBase && (
+                <a href={sitePath("/classroom")}>
                   <School size={16} />
                   ห้องเรียนที่ใช้บัญชี
                 </a>
               )}
-              <a href="/student">
+              <a href={sitePath("/student")}>
                 <GraduationCap size={16} />
-                ทางเข้าสำหรับนักเรียน
+                {pagesBase ? "ทดลองห้องเรียนนักเรียน" : "ทางเข้าสำหรับนักเรียน"}
               </a>
             </div>
           )}
@@ -765,8 +766,8 @@ export default function ClassroomApp({
               {demo ? "ห้องเรียนสาธิตบนอุปกรณ์นี้" : settings?.school}
             </p>
             {sample && (
-              <a className="btn" href="/student">
-                ไปหน้าเข้าสู่ระบบนักเรียน
+              <a className="btn" href={sitePath(pagesBase ? "/" : "/student")}>
+                {pagesBase ? "กลับหน้าห้องเรียนสาธิต" : "ไปหน้าเข้าสู่ระบบนักเรียน"}
               </a>
             )}
             {demo && !sample && (

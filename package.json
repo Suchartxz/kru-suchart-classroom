@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node tests/classroom.cjs",
-    "test:accounts": "node --test tests/local-accounts.cjs"
+    "test:accounts": "node --test tests/local-accounts.cjs",
+    "build:pages": "node scripts/build-pages.cjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-thai": "^5.2.5",

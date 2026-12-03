@@ -9,7 +9,7 @@ const project = fs.mkdtempSync(path.join(builds, "pages-"));
 for (const name of ["app", "components", "lib", "public", "package.json", "next.config.mjs", "tsconfig.json", "tailwind.config.ts", "postcss.config.mjs"]) {
   fs.cpSync(path.join(root, name), path.join(project, name), {
     recursive: true,
-    filter: (source) => !["app/api", "lib/local-school.ts", "lib/local-store.cjs", "lib/server.ts", "lib/demo.ts"].includes(path.relative(root, source).split(path.sep).join("/")),
+    filter: (source) => !["app/api", "lib/local-school.ts", "lib/local-store.cjs", "lib/server.ts", "lib/student-auth.ts", "lib/demo.ts"].includes(path.relative(root, source).split(path.sep).join("/")),
   });
 }
 fs.symlinkSync(path.join(root, "node_modules"), path.join(project, "node_modules"), "junction");

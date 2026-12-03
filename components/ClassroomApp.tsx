@@ -42,7 +42,9 @@ import WorkspacePage from "./WorkspacePage";
 import Popups from "./Popups";
 import { Dialog } from "./ui/dialog";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-  key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  key =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const offline = !url && !key;
 const pages = [
   {
@@ -252,7 +254,18 @@ export default function ClassroomApp({
         .catch((e) => setLoadError(e.message))
         .finally(() => setReady(true));
     } else if (url && key) {
-      client.current = createClient(url, key);
+      client.current = createClient(
+        url,
+        key,
+        studentEntry
+          ? {
+              auth: {
+                storageKey: "is-classroom-student-session",
+                detectSessionInUrl: false,
+              },
+            }
+          : undefined,
+      );
       sub = client.current.auth.onAuthStateChange((_e, s) => {
         if (!live) return;
         const nextId = s?.user.id || null;
@@ -422,8 +435,21 @@ export default function ClassroomApp({
           </section>
         </main>
       );
-    if (ready && !signed && local)
-      return <SchoolLogin student={studentEntry} onLogin={refresh} />;
+    if (ready && !signed && (local || studentEntry))
+      return (
+        <SchoolLogin
+          student={studentEntry}
+          cloud={!local}
+          onLogin={async (session, initial) => {
+            if (local) return refresh();
+            if (!session || !client.current)
+              throw Error("เข้าสู่ระบบไม่สำเร็จ");
+            const { error } = await client.current.auth.setSession(session);
+            if (error) throw Error("เข้าสู่ระบบไม่สำเร็จ กรุณาลองอีกครั้ง");
+            setTemporaryPassword(!!initial);
+          }}
+        />
+      );
     if (ready && !signed)
       return <Login client={client.current!} student={studentEntry} />;
     return (
@@ -436,8 +462,13 @@ export default function ClassroomApp({
     return (
       <main className="login">
         <section className="panel flow">
-          <h2>{student ? "บัญชีนี้เป็นบัญชีนักเรียน" : "บัญชีนี้เป็นบัญชีครู"}</h2>
-          <a className="btn" href={sitePath(student ? "/student" : "/classroom")}>
+          <h2>
+            {student ? "บัญชีนี้เป็นบัญชีนักเรียน" : "บัญชีนี้เป็นบัญชีครู"}
+          </h2>
+          <a
+            className="btn"
+            href={sitePath(student ? "/student" : "/classroom")}
+          >
             {student ? "เปิดหน้านักเรียน" : "เปิดหน้าครู"}
           </a>
           <button className="btn" onClick={logout}>
@@ -601,7 +632,7 @@ export default function ClassroomApp({
             </div>
           </header>
           <main className="content">
-            {local && temporaryPassword && (
+            {(local || studentEntry) && temporaryPassword && (
               <div className="notice">
                 <span>บัญชีนี้ใช้รหัสผ่านเริ่มต้น 1234</span>{" "}
                 <button
@@ -698,7 +729,7 @@ export default function ClassroomApp({
             <p>
               {roles[actor.role]} · {settings?.school || "ห้องเรียนรายวิชา IS"}
             </p>
-            {local && (
+            {(local || studentEntry) && (
               <form
                 className="flow"
                 onSubmit={async (ev) => {
@@ -714,19 +745,36 @@ export default function ClassroomApp({
                   }
                   setChangingPassword(true);
                   try {
-                    const res = await fetch(endpoint, {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        action: "changePassword",
-                        currentPassword: fields.get("currentPassword"),
-                        newPassword: fields.get("newPassword"),
-                      }),
-                    });
+                    const res = await fetch(
+                      local ? endpoint : "/api/student-login",
+                      {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          ...(!local
+                            ? { Authorization: "Bearer " + (await token()) }
+                            : {}),
+                        },
+                        body: JSON.stringify({
+                          action: "changePassword",
+                          currentPassword: fields.get("currentPassword"),
+                          newPassword: fields.get("newPassword"),
+                        }),
+                      },
+                    );
                     const result = await res.json();
                     if (!res.ok) {
                       if (res.status === 401) await refresh();
                       throw Error(result.error);
+                    }
+                    if (!local) {
+                      const { error } = await client.current!.auth.setSession(
+                        result.session,
+                      );
+                      if (error)
+                        throw Error(
+                          "บันทึกรหัสผ่านแล้ว กรุณาเข้าสู่ระบบอีกครั้งด้วยรหัสใหม่",
+                        );
                     }
                     form.reset();
                     setTemporaryPassword(false);
@@ -787,7 +835,7 @@ export default function ClassroomApp({
                 <small role="status">{passwordSet}</small>
               </form>
             )}
-            {!local && (
+            {!local && !studentEntry && (
               <form
                 className="flow"
                 onSubmit={async (ev) => {

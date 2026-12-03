@@ -4,7 +4,8 @@ import { type DB, type Actor, type Command, tables, scope } from "./model";
 import { applyCommand, check } from "./domain";
 export const service = () => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-    key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    key =
+      process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("ยังไม่ได้ตั้งค่าการเชื่อมต่อฐานข้อมูล");
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -17,16 +18,29 @@ export async function identity(req: Request) {
   const client = service();
   const { data, error } = await client.auth.getUser(token);
   if (error || !data.user) throw new AccessError("หมดเวลาเข้าสู่ระบบ");
-  return { client, id: data.user.id };
+  return {
+    client,
+    id: data.user.id,
+    studentId: data.user.app_metadata.classroom_student,
+  };
 }
 export async function snapshot(req: Request) {
-  const { id, client } = await identity(req);
+  const { id, client, studentId } = await identity(req);
   const { data, error } = await client.rpc("classroom_snapshot");
   if (error)
     throw new Error("อ่านฐานข้อมูลไม่ได้ กรุณาตรวจสอบการติดตั้งฐานข้อมูล");
   const db = data.db as DB;
   const p = db.profiles.find((x) => x.id === id);
   if (!p) throw new AccessError("ไม่พบสิทธิ์บัญชี");
+  if (
+    studentId !== undefined &&
+    (p.role !== "student" ||
+      !db.students.some((s) => s.id === studentId && s.profile === id) ||
+      !db.student_enrollments.some(
+        (e) => e.student === studentId && !e.deleted_at,
+      ))
+  )
+    throw new AccessError("ไม่พบการลงทะเบียนเรียนของบัญชีนี้");
   const actor: Actor = { id, name: p.name, role: p.role };
   return { client, db, actor, revision: data.revision as number };
 }

@@ -5,9 +5,14 @@ import { GraduationCap, KeyRound, LogIn } from "lucide-react";
 export function SchoolLogin({
   student,
   onLogin,
+  cloud = false,
 }: {
   student: boolean;
-  onLogin: () => Promise<void>;
+  cloud?: boolean;
+  onLogin: (
+    session?: { access_token: string; refresh_token: string },
+    initial?: boolean,
+  ) => Promise<void>;
 }) {
   const [staffSetup, setActivate] = useState(false),
     [code, setCode] = useState(""),
@@ -42,7 +47,9 @@ export function SchoolLogin({
     setError("");
     try {
       const response = await fetch(
-        "/api/local-school?portal=" + (student ? "student" : "staff"),
+        cloud
+          ? "/api/student-login"
+          : "/api/local-school?portal=" + (student ? "student" : "staff"),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -57,7 +64,7 @@ export function SchoolLogin({
       );
       const result = await response.json();
       if (!response.ok) throw Error(result.error);
-      await onLogin();
+      await onLogin(result.session, data.get("password") === "1234");
     } catch (e) {
       setError((e as Error).message || "เชื่อมต่อห้องเรียนไม่ได้");
     } finally {
@@ -108,7 +115,11 @@ export function SchoolLogin({
             </label>
           )}
           <label>
-            {student ? "รหัสนักเรียน" : "ชื่อบัญชีครู"}
+            {student
+              ? cloud
+                ? "รหัสประจำตัวนักเรียน"
+                : "รหัสนักเรียน"
+              : "ชื่อบัญชีครู"}
             <input
               name="login"
               autoCapitalize="none"

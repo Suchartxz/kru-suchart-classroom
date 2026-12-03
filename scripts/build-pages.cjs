@@ -15,7 +15,7 @@ for (const name of ["app", "components", "lib", "public", "package.json", "next.
 fs.symlinkSync(path.join(root, "node_modules"), path.join(project, "node_modules"), "junction");
 const build = spawnSync(process.execPath, [require.resolve("next/dist/bin/next"), "build", "--webpack"], {
   cwd: project, stdio: "inherit",
-  env: { ...process.env, NEXT_PUBLIC_PAGES_BASE: "/kru-suchart-classroom", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
+  env: { ...process.env, NEXT_PUBLIC_PAGES_BASE: "/kru-suchart-classroom", NEXT_PUBLIC_SCHOOL_URL: process.env.NEXT_PUBLIC_SCHOOL_URL || "https://kru-suchart-classroom.vercel.app", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", NEXT_TELEMETRY_DISABLED: "1" },
 });
 if (build.error) throw build.error;
 if (build.status !== 0) process.exit(build.status || 1);

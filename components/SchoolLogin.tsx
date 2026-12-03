@@ -1,7 +1,7 @@
 "use client";
 import { sitePath } from "@/lib/site-path";
 import { useEffect, useState } from "react";
-import { BookOpen, GraduationCap, KeyRound, LogIn } from "lucide-react";
+import { GraduationCap, KeyRound, LogIn } from "lucide-react";
 export function SchoolLogin({
   student,
   onLogin,
@@ -11,7 +11,6 @@ export function SchoolLogin({
 }) {
   const [staffSetup, setActivate] = useState(false),
     [code, setCode] = useState(""),
-    [hasLegacy, setHasLegacy] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const activate = !student && staffSetup;
@@ -25,7 +24,6 @@ export function SchoolLogin({
       }
       history.replaceState(null, "", location.pathname + location.search);
     }
-    setHasLegacy(!!localStorage.getItem("is-classroom-demo-v1"));
   }, [student]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,12 +47,6 @@ export function SchoolLogin({
             password: data.get("password"),
             code: activate ? code : undefined,
             name: data.get("name"),
-            legacy:
-              activate && !student && data.has("legacy")
-                ? JSON.parse(
-                    localStorage.getItem("is-classroom-demo-v1") || "null",
-                  )
-                : undefined,
           }),
         },
       );
@@ -140,12 +132,6 @@ export function SchoolLogin({
               เปลี่ยนรหัสได้ที่เมนูบัญชีมุมขวาบน
             </small>
           )}
-          {activate && !student && hasLegacy && (
-            <label className="check">
-              <input type="checkbox" name="legacy" />
-              คัดลอกห้องเรียนและงานเดิมจากเบราว์เซอร์นี้เข้าห้องเรียนที่ใช้บัญชี
-            </label>
-          )}
           {error && (
             <p className="alert" role="alert">
               {error}
@@ -171,12 +157,12 @@ export function SchoolLogin({
               {activate ? "กลับไปเข้าสู่ระบบ" : "ตั้งค่าบัญชีครูครั้งแรก"}
             </button>
           )}
-          {student && (
-            <a className="sample-link" href={sitePath("/student/preview")}>
-              <BookOpen size={16} />
-              ทดลองใช้งานด้วยข้อมูลสมมติ
-            </a>
-          )}
+          <a
+            className="sample-link"
+            href={sitePath(student ? "/classroom" : "/student")}
+          >
+            {student ? "เข้าสู่ระบบครู" : "เข้าสู่ระบบนักเรียน"}
+          </a>
         </form>
       </section>
     </main>

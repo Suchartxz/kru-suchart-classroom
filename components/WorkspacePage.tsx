@@ -438,7 +438,7 @@ export default function WorkspacePage() {
       <section className="panel">
         <div className="toolbar">
           <h3>บัญชีของโรงเรียน</h3>
-          {!w.demo && addButton("invite", "เชิญผู้ใช้งาน")}
+          {!w.local && addButton("invite", "เชิญผู้ใช้งาน")}
           <button className="btn" onClick={() => edit("linkAccount")}>
             เชื่อมบัญชีนักเรียน
           </button>

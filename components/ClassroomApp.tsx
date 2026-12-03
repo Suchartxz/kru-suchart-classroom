@@ -1,5 +1,5 @@
 "use client";
-import { pagesBase, sitePath } from "@/lib/site-path";
+import { sitePath } from "@/lib/site-path";
 import { useState, useEffect, useRef } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -33,16 +33,7 @@ import {
   Database,
   LoaderCircle,
 } from "lucide-react";
-import { type Actor, type DB, type Command, roles, scope } from "@/lib/model";
-import { applyCommand } from "@/lib/domain";
-import {
-  demoTeacher,
-  demoDatabase,
-  studentPreviewDatabase,
-  demoActors,
-  demoStudent,
-  demoAdmin,
-} from "@/lib/demo";
+import { type Actor, type DB, type Command, roles } from "@/lib/model";
 import { Context, type Popup } from "@/lib/workspace";
 import Dashboard from "./Dashboard";
 import StudentPortal from "./StudentPortal";
@@ -51,7 +42,7 @@ import WorkspacePage from "./WorkspacePage";
 import Popups from "./Popups";
 import { Dialog } from "./ui/dialog";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-  key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const offline = !url && !key;
 const pages = [
   {
@@ -161,21 +152,17 @@ function Logo() {
   );
 }
 export default function ClassroomApp({
-  entry = "standard",
+  entry,
 }: {
-  entry?: "standard" | "student" | "studentPreview" | "school";
+  entry: "school" | "student";
 }) {
-  const sample = entry === "studentPreview" || (!!pagesBase && entry === "student"),
-    demo = !!pagesBase || sample || (offline && entry === "standard"),
-    local = !demo && offline,
+  const local = offline,
     studentEntry = entry === "student";
-  const cacheKey = sample ? "is-student-sample-v1" : "is-classroom-demo-v1";
-  const demoStorage = () => (sample ? sessionStorage : localStorage);
   const endpoint = local
     ? "/api/local-school?portal=" + (studentEntry ? "student" : "staff")
     : "/api/workspace";
   const [db, setDb] = useState<DB | null>(null),
-    [actor, setActor] = useState<Actor>(demoTeacher),
+    [actor, setActor] = useState<Actor>({ id: "", role: "student", name: "" }),
     [year, setY] = useState(""),
     [term, setT] = useState(""),
     [page, setPage] = useState("dashboard"),
@@ -194,7 +181,6 @@ export default function ClassroomApp({
     currentAccount = useRef<string | null>(null),
     requestSerial = useRef(0),
     rev = useRef(0),
-    raw = useRef<DB | null>(null),
     lock = useRef(false),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const token = async () =>
@@ -205,7 +191,7 @@ export default function ClassroomApp({
     timer.current = setTimeout(() => setToast(null), 4800);
   }
   function install(data: DB, user: Actor) {
-    if (!demo && user.id !== currentAccount.current) return;
+    if (user.id !== currentAccount.current) return;
     setDb(data);
     setActor(user);
     setY((prev) =>
@@ -218,27 +204,6 @@ export default function ClassroomApp({
     );
   }
   async function refresh() {
-    if (demo) {
-      const v = demoStorage().getItem(cacheKey);
-      const seed = v
-        ? JSON.parse(v)
-        : sample
-          ? studentPreviewDatabase()
-          : demoDatabase();
-      raw.current = seed;
-      if (!seed.profiles.some((p: Actor) => p.id === demoStudent.id)) {
-        seed.profiles.push({ ...demoStudent }, { ...demoAdmin });
-        if (seed.students[7]) seed.students[7].profile = demoStudent.id;
-      }
-      demoStorage().setItem(cacheKey, JSON.stringify(seed));
-      const persona = sample
-        ? demoStudent
-        : demoActors.find(
-            (a) => a.id === sessionStorage.getItem("is-demo-actor"),
-          ) || demoTeacher;
-      install(scope(seed, persona), persona);
-      return;
-    }
     const serial = ++requestSerial.current;
     const response = await fetch(endpoint, {
       headers: { Authorization: "Bearer " + (await token()) },
@@ -282,15 +247,7 @@ export default function ClassroomApp({
     window.addEventListener("hashchange", hash);
     let sub: { unsubscribe: () => void } | undefined;
     let live = true;
-    if (demo) {
-      refresh()
-        .catch(() =>
-          setLoadError(
-            "อ่านห้องเรียนสาธิตไม่ได้ กรุณาตรวจสอบพื้นที่จัดเก็บของเบราว์เซอร์",
-          ),
-        )
-        .finally(() => setReady(true));
-    } else if (local) {
+    if (local) {
       refresh()
         .catch((e) => setLoadError(e.message))
         .finally(() => setReady(true));
@@ -330,14 +287,14 @@ export default function ClassroomApp({
     };
   }, []);
   useEffect(() => {
-    if (demo || !signed) return;
+    if (!signed) return;
     const wake = () => {
       if (document.visibilityState === "visible" && !lock.current)
         refresh().catch((e) => notify(e.message, true));
     };
     window.addEventListener("focus", wake);
     return () => window.removeEventListener("focus", wake);
-  }, [signed, demo]);
+  }, [signed]);
   const terms = db?.semesters.filter((s) => s.year === year) || [];
   const selectedTerm = terms.some((s) => s.id === term)
     ? term
@@ -353,7 +310,7 @@ export default function ClassroomApp({
     location.hash = p;
     setMenu(false);
     setPopup(null);
-    if (!demo && actor.role === "student" && !lock.current)
+    if (actor.role === "student" && !lock.current)
       refresh().catch((e) => notify(e.message, true));
     window.scrollTo(0, 0);
   }
@@ -362,44 +319,30 @@ export default function ClassroomApp({
     lock.current = true;
     setBusy(true);
     try {
-      let result;
-      if (demo) {
-        const fresh = demoStorage().getItem(cacheKey);
-        if (fresh && raw.current && JSON.stringify(raw.current) !== fresh) {
+      const resp = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + (await token()),
+        },
+        body: JSON.stringify({
+          action: "command",
+          command: c,
+          revision: rev.current,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        if (
+          (local && resp.status === 401) ||
+          data.error?.includes("มีการเปลี่ยนแปลง")
+        )
           await refresh();
-          throw Error("ข้อมูลมีการเปลี่ยนแปลง กรุณาลองใหม่");
-        }
-        const next = structuredClone(raw.current!);
-        result = applyCommand(next, actor, c);
-        demoStorage().setItem(cacheKey, JSON.stringify(next));
-        raw.current = next;
-        install(scope(next, actor), actor);
-      } else {
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + (await token()),
-          },
-          body: JSON.stringify({
-            action: "command",
-            command: c,
-            revision: rev.current,
-          }),
-        });
-        const data = await resp.json();
-        if (!resp.ok) {
-          if (
-            (local && resp.status === 401) ||
-            data.error?.includes("มีการเปลี่ยนแปลง")
-          )
-            await refresh();
-          throw Error(data.error);
-        }
-        rev.current = data.revision;
-        install(data.db, data.actor);
-        result = data.result;
+        throw Error(data.error);
       }
+      rev.current = data.revision;
+      install(data.db, data.actor);
+      const result = data.result;
       if (!quiet)
         notify(c.op === "submit" ? "ส่งงานแล้ว" : "บันทึกเรียบร้อยแล้ว");
       return result;
@@ -481,7 +424,7 @@ export default function ClassroomApp({
       );
     if (ready && !signed && local)
       return <SchoolLogin student={studentEntry} onLogin={refresh} />;
-    if (ready && !signed && !demo)
+    if (ready && !signed)
       return <Login client={client.current!} student={studentEntry} />;
     return (
       <main className="login">
@@ -489,16 +432,16 @@ export default function ClassroomApp({
       </main>
     );
   }
-  if (studentEntry && !student)
+  if (studentEntry !== student)
     return (
       <main className="login">
         <section className="panel flow">
-          <h2>บัญชีนี้เป็นบัญชีครู</h2>
-          <a className="btn" href={sitePath("/classroom")}>
-            เปิดหน้าครู
+          <h2>{student ? "บัญชีนี้เป็นบัญชีนักเรียน" : "บัญชีนี้เป็นบัญชีครู"}</h2>
+          <a className="btn" href={sitePath(student ? "/student" : "/classroom")}>
+            {student ? "เปิดหน้านักเรียน" : "เปิดหน้าครู"}
           </a>
           <button className="btn" onClick={logout}>
-            ออกจากระบบเพื่อใช้บัญชีนักเรียน
+            ออกจากระบบเพื่อเปลี่ยนบัญชี
           </button>
         </section>
       </main>
@@ -510,7 +453,6 @@ export default function ClassroomApp({
       value={{
         db,
         actor,
-        demo,
         local,
         year,
         term: selectedTerm,
@@ -581,15 +523,9 @@ export default function ClassroomApp({
           </nav>
           {!student && (
             <div className="portal-links">
-              {offline && demo && !pagesBase && (
-                <a href={sitePath("/classroom")}>
-                  <School size={16} />
-                  ห้องเรียนที่ใช้บัญชี
-                </a>
-              )}
               <a href={sitePath("/student")}>
                 <GraduationCap size={16} />
-                {pagesBase ? "ทดลองห้องเรียนนักเรียน" : "ทางเข้าสำหรับนักเรียน"}
+                ทางเข้าสำหรับนักเรียน
               </a>
             </div>
           )}
@@ -599,9 +535,7 @@ export default function ClassroomApp({
             </span>
             <div>
               <b>{settings?.subject || "Independent Study"}</b>
-              <small>
-                {demo ? "ห้องเรียนสาธิต · ข้อมูลสมมติ" : settings?.school}
-              </small>
+              <small>{settings?.school || "ห้องเรียนรายวิชา IS"}</small>
             </div>
           </div>
         </aside>
@@ -762,36 +696,8 @@ export default function ClassroomApp({
           <div className="dialog-body">
             <h3>{actor.name}</h3>
             <p>
-              {roles[actor.role]} ·{" "}
-              {demo ? "ห้องเรียนสาธิตบนอุปกรณ์นี้" : settings?.school}
+              {roles[actor.role]} · {settings?.school || "ห้องเรียนรายวิชา IS"}
             </p>
-            {sample && (
-              <a className="btn" href={sitePath(pagesBase ? "/" : "/student")}>
-                {pagesBase ? "กลับหน้าห้องเรียนสาธิต" : "ไปหน้าเข้าสู่ระบบนักเรียน"}
-              </a>
-            )}
-            {demo && !sample && (
-              <div className="flow">
-                <label>
-                  ทดลองใช้งานในบทบาท
-                  <select
-                    value={actor.id}
-                    onChange={async (e) => {
-                      sessionStorage.setItem("is-demo-actor", e.target.value);
-                      await refresh();
-                      go("dashboard");
-                    }}
-                  >
-                    {demoActors.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {roles[a.role]} · {a.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <small>สลับได้เฉพาะบัญชีตัวอย่างในเบราว์เซอร์นี้</small>
-              </div>
-            )}
             {local && (
               <form
                 className="flow"
@@ -881,7 +787,7 @@ export default function ClassroomApp({
                 <small role="status">{passwordSet}</small>
               </form>
             )}
-            {!demo && !local && (
+            {!local && (
               <form
                 className="flow"
                 onSubmit={async (ev) => {
@@ -912,12 +818,10 @@ export default function ClassroomApp({
                 <small role="status">{passwordSet}</small>
               </form>
             )}
-            {!demo && (
-              <button className="btn" onClick={logout}>
-                <LogOut size={16} />
-                ออกจากระบบ
-              </button>
-            )}
+            <button className="btn" onClick={logout}>
+              <LogOut size={16} />
+              ออกจากระบบ
+            </button>
           </div>
         </Dialog>
       ) : (

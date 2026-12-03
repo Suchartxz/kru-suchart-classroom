@@ -1,4 +1,4 @@
-import ClassroomApp from "@/components/ClassroomApp";
+import PortalEntry from "@/components/PortalEntry";
 export default function Page() {
-  return <ClassroomApp />;
+  return <PortalEntry />;
 }

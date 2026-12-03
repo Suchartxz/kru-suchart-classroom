@@ -21,7 +21,6 @@ export type Popup = {
 export type Workspace = {
   db: DB;
   actor: Actor;
-  demo: boolean;
   local: boolean;
   year: string;
   term: string;

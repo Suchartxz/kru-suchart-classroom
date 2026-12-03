@@ -12,7 +12,6 @@ import {
   academicYear,
   empty,
   scope,
-  tables,
   type DB,
   type Actor,
   type Command,
@@ -160,34 +159,23 @@ async function createStudentAccount(
     writer(store, db, revision);
   });
 }
-function newSchool(name: string, legacy?: DB) {
-  let db: DB;
+function newSchool(name: string) {
+  const db = empty();
   const id = randomUUID();
-  if (legacy) {
-    check(
-      tables.every((t) => Array.isArray(legacy[t])),
-      "ข้อมูลเดิมในเบราว์เซอร์ไม่สมบูรณ์",
-    );
-    db = legacy;
-    for (const st of db.students) delete st.profile;
-    // Imported browser identities are historical records, never authenticated accounts.
-  } else {
-    db = empty();
-    const year = randomUUID();
-    db.academic_years.push({
-      id: year,
-      year: academicYear(),
-      state: "open",
-      current: true,
-    });
-    db.semesters.push({ id: randomUUID(), year, name: "ภาคเรียนที่ 1" });
-    db.school_settings.push({
-      id: randomUUID(),
-      name: "IS Classroom",
-      subject: "Independent Study",
-      retention: 30,
-    });
-  }
+  const year = randomUUID();
+  db.academic_years.push({
+    id: year,
+    year: academicYear(),
+    state: "open",
+    current: true,
+  });
+  db.semesters.push({ id: randomUUID(), year, name: "ภาคเรียนที่ 1" });
+  db.school_settings.push({
+    id: randomUUID(),
+    name: "IS Classroom",
+    subject: "Independent Study",
+    retention: 30,
+  });
   const actor: Actor = { id, name, role: "admin" };
   db.profiles.push({ ...actor });
   db.teachers.push({ id });
@@ -394,7 +382,6 @@ export async function localSchool(req: Request) {
           String(d.name || "ครูผู้ดูแล")
             .trim()
             .slice(0, 100),
-          d.legacy,
         );
         const profile = actor.id;
         store

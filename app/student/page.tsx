@@ -1,4 +1,6 @@
 import ClassroomApp from "@/components/ClassroomApp";
+import PortalEntry from "@/components/PortalEntry";
+import { pagesBase } from "@/lib/site-path";
 export default function Page() {
-  return <ClassroomApp entry="student" />;
+  return pagesBase ? <PortalEntry role="student" /> : <ClassroomApp entry="student" />;
 }

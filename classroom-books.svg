@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="212" viewBox="0 0 440 212" fill="none" role="img" aria-labelledby="title">
+  <title id="title">สมุดเปิดบนหนังสือเรียนและดินสอ</title>
+  <defs>
+    <linearGradient id="spine" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#427FD8"/><stop offset=".55" stop-color="#2456B4"/><stop offset="1" stop-color="#183B8F"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" x2="1" y1=".5" y2=".5" gradientUnits="objectBoundingBox">
+      <stop stop-color="#D3E0EF"/><stop offset=".2" stop-color="#ECF1F5"/><stop offset="1" stop-color="#FFFAEA"/>
+    </linearGradient>
+    <linearGradient id="left" x1="137" y1="44" x2="240" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF3"/><stop offset=".72" stop-color="#FFFAE9"/><stop offset=".94" stop-color="#E6DECD"/><stop offset="1" stop-color="#C5CBD8"/>
+    </linearGradient>
+    <linearGradient id="right" x1="200" y1="76" x2="329" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DBE6EF"/><stop offset=".35" stop-color="#F5F6EF"/><stop offset="1" stop-color="#FFFEF4"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="109" y1="107" x2="312" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8ECBFF"/><stop offset="1" stop-color="#5795E9"/>
+    </linearGradient>
+  </defs>
+  <!-- Faint drafting lines are intentionally open at the outside edges. -->
+  <g stroke="#ACD8FF" stroke-width=".8" opacity=".26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 137 191 207M62 121l160 70m-121-80 160 70m-123-82 160 70m-128-81 160 70m-114-81 155 69M53 166l173-76M81 178l173-76m-143 89 173-76m-133 90 173-76m-134 87 173-76"/>
+    <path d="M341 66V33l30-13 29 13v33l-29 13-30-13Zm0-33 30 13 29-13m-29 13v33"/>
+    <path d="M67 88V72l14-6 14 6v16l-14 6-14-6Zm0-16 14 6 14-6m-14 6v16"/>
+    <circle cx="299" cy="27" r="4"/><circle cx="81" cy="130" r="2.3"/>
+  </g>
+  <g fill="#FFCF77">
+    <path d="M119 22c.5 6.2 2.4 8.4 8.5 9-6.1.7-8 2.7-8.5 9-.8-6.3-2.7-8.3-8.7-9 6-.6 7.9-2.8 8.7-9Z"/>
+    <path d="M359 103c.4 4.5 1.7 6 6.1 6.5-4.4.5-5.7 2-6.1 6.5-.5-4.5-1.9-6-6.2-6.5 4.3-.5 5.7-2 6.2-6.5Z"/>
+  </g>
+  <g fill="#CEE8FF">
+    <path d="M296 12c.4 3.5 1.5 4.8 4.8 5.2-3.3.3-4.4 1.6-4.8 5.1-.3-3.5-1.4-4.8-4.7-5.1 3.3-.4 4.4-1.7 4.7-5.2Z"/>
+    <circle cx="106" cy="56" r="2"/><circle cx="370" cy="91" r="1.8"/>
+  </g>
+  <path d="m95 147 106 51c4 2 10 2 15 0l132-61-118-50Z" fill="#102D76" opacity=".26"/>
+  <!-- Lower hardback with a cloth spine and a recessed page block. -->
+  <path d="m93 129 123-58 121 53-126 62Z" fill="#315EAA"/>
+  <path d="m94 132 120 57 121-58v7l-121 58c-2 1-5 1-7 0L95 143c-3-2-4-7-1-11Z" fill="#193D82"/>
+  <path d="m206 176 126-59v15l-120 58-6-2Z" fill="url(#paper)"/>
+  <g stroke="#B2BFCD" stroke-width=".8">
+    <path d="m218 180 111-52m-94 42 94-45m-88 38 84-39"/>
+  </g>
+  <path d="m92 124 122-58 123 53v4l-124 59-119-54Z" fill="#2E66BB"/>
+  <path d="m92 124 123-58 122 53-124 59Z" fill="#70A7EC"/>
+  <path d="m94 124 119 54c-4 2-5 8-1 13l2 5-119-55c-6-3-7-13-1-17Z" fill="url(#spine)"/>
+  <path d="m103 131 3 1.5m1.5.7 3 1.4m1.2 9.5 4.2 2m-16-13-1 2.1m85.1 34.1 16.2 7.1" stroke="#ADD6F3" stroke-width="1.4" stroke-linecap="round"/>
+  <!-- Upper volume. -->
+  <path d="m111 114 103 48 111-49v5l-109 50c-2 1-4 1-6 0l-98-46Z" fill="#2B5394"/>
+  <path d="m212 151 108-49v13l-106 49-2-2Z" fill="url(#paper)"/>
+  <g stroke="#A4B9C7" stroke-width=".8"><path d="m220 156 95-43m-87 37 86-40"/></g>
+  <path d="m107 106 109-52 110 47v3l-111 52-106-46Z" fill="#5180BA"/>
+  <path d="m107 106 109-52 110 47-111 51Z" fill="url(#sky)"/>
+  <path d="M110 106c-5 1-7 13-1 16l102 47c-2-5-1-12 4-16Z" fill="#83B7EE"/>
+  <path d="m110 110 100 45m-98-36 95 44" stroke="#D6EAFF" stroke-width=".8" opacity=".7"/>
+  <path d="m121 113-2 7m7-5-2 7" stroke="#EAF3FA" stroke-width="1.5"/>
+  <path d="m202 155-1.4 5" stroke="#EAF3FA" stroke-width="1.4"/>
+  <!-- Flexible cover, sewn binding, then the two page fans. -->
+  <path d="m104 79 59-51c31 9 57 20 78 36 24-2 61 7 94 21l-63 55c-23-12-52-19-78-22-5 2-9 1-11-3Z" fill="#244D91"/>
+  <path d="m106 76 57-49 83 30 85 26-61 54c-28-12-51-18-77-21-4 2-8 1-10-2l-77-34Z" fill="#5893CE"/>
+  <path d="m108 71 55-46c33 11 59 19 82 36l-54 53c-24-16-56-25-83-36Z" fill="#DAD8C9"/>
+  <path d="M191 108c23-4 50 7 78 20l60-53v7l-59 53c-27-12-55-23-79-21Z" fill="#C8D5DD"/>
+  <path d="M107 70c28 10 64 19 84 38l58-51c-21-18-55-27-83-37Z" fill="url(#left)"/>
+  <path d="M191 108c20-7 52 6 79 18l61-53c-30-12-61-24-82-16Z" fill="url(#right)"/>
+  <g stroke="#ACBBC2" stroke-width="1.15" stroke-linecap="round" opacity=".8">
+    <path d="M165 36c17 5 34 11 48 18m-54-13c17 6 35 12 49 19m-55-13c18 6 35 12 48 20m-54-14c16 6 36 12 48 20m-53-14c18 6 32 11 42 17"/>
+    <path d="M249 69c12-2 31 4 52 12m-58-6c14-1 32 6 51 13m-57-7c14-1 32 6 50 13m-57-7c15-1 33 6 50 13m-56-7c12-1 25 4 37 9"/>
+  </g>
+  <path d="m251 59-58 51" stroke="#BEC9CF" stroke-width="1.1"/>
+  <path d="M109 74c29 11 56 17 78 35m10 2c19-3 49 9 72 19l58-51" stroke="#FFFDF4" stroke-width=".9"/>
+  <path d="M255 115c4 1 8 3 11 4l-8 8-6 9-1-6-7 1Z" fill="#E9A84C"/>
+  <!-- A sharpened pencil, floating at an angle above the book. -->
+  <g transform="translate(276 15) rotate(25)">
+    <path d="M0 0q3-2 6 0v56L3 68 0 56Z" fill="#E7AA4B"/>
+    <path d="M0 4h2v51l-2 1Z" fill="#FFE7A3"/>
+    <path d="M2 5h2.2v51H2Z" fill="#FFC759"/>
+    <path d="M4.2 5H6v51H4.2Z" fill="#DF963D"/>
+    <path d="M0 0c0-2 6-2 6 0v4H0Z" fill="#F5EFE4"/>
+    <path d="M0 4h6v3H0Z" fill="#91AECF"/>
+    <path d="m0 56 1.9-1.2L3 56l1.4-1.2L6 56 3 68Z" fill="#F9DFAC"/>
+    <path d="m2 64.4 2-.1L3 68Z" fill="#203650"/>
+  </g>
+</svg>

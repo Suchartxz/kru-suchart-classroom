@@ -1,0 +1,3 @@
+:HL["/kru-suchart-classroom/_next/static/css/dbf048651d5708a0.css","style"]
+1:[["children",{"s":"__PAGE__","h":160}]]
+0:{"b":"ew9saHzkJbwDVyAqWOoMk","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

@@ -15,15 +15,20 @@ export function SchoolLogin({
     [error, setError] = useState("");
   const activate = !student && staffSetup;
   useEffect(() => {
-    const fragment = new URLSearchParams(location.hash.slice(1));
-    const initial = fragment.get("activate");
-    if (initial) {
-      if (!student) {
-        setCode(initial);
-        setActivate(true);
+    function readSetupLink() {
+      const fragment = new URLSearchParams(location.hash.slice(1));
+      const initial = fragment.get("activate");
+      if (initial) {
+        if (!student) {
+          setCode(initial);
+          setActivate(true);
+        }
+        history.replaceState(null, "", location.pathname + location.search);
       }
-      history.replaceState(null, "", location.pathname + location.search);
     }
+    readSetupLink();
+    window.addEventListener("hashchange", readSetupLink);
+    return () => window.removeEventListener("hashchange", readSetupLink);
   }, [student]);
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

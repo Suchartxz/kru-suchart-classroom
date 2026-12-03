@@ -267,14 +267,14 @@ begin
  execute format('insert into public.%I(payload) values ($1) on conflict(id) do update set payload=excluded.payload',t) using rec;
  end loop;
  end loop;
- update classroom_private.revision set revision=revision+1;
+ update classroom_private.revision set revision=revision+1 where singleton;
  return true;
 end $$;
 revoke all on function public.classroom_snapshot(),public.classroom_commit(bigint,jsonb) from public,anon,authenticated;
 grant execute on function public.classroom_snapshot(),public.classroom_commit(bigint,jsonb) to service_role;
 create function classroom_private.new_profile() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- update classroom_private.revision set revision=revision+1;
+ update classroom_private.revision set revision=revision+1 where singleton;
  insert into public.profiles(payload) values(jsonb_build_object('id',new.id,'name',coalesce(nullif(new.raw_user_meta_data->>'display_name',''),'สมาชิกโรงเรียน'),'role','student'));
  return new;
 end $$;

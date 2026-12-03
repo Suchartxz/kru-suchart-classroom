@@ -68,7 +68,7 @@ npm run dev
 
 ```sql
 begin;
-update classroom_private.revision set revision = revision + 1;
+update classroom_private.revision set revision = revision + 1 where singleton;
 update public.profiles
 set payload = jsonb_set(payload, '{role}', '"admin"')
 where id = 'REPLACE-WITH-VERIFIED-AUTH-USER-UUID'::uuid;
